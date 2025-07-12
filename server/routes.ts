@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertDocumentSchema, insertNameSchema, insertTimelineEventSchema } from "@shared/schema";
+import { initializeAI, isAIInitialized, analyzeDocumentContent, findPatterns, generateInsights } from "./ai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard stats
@@ -242,6 +243,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Bulk import error:", error);
       res.status(500).json({ error: "Failed to import documents" });
+    }
+  });
+
+  // AI endpoints
+  app.get("/api/ai/status", async (req, res) => {
+    try {
+      res.json({ configured: isAIInitialized() });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check AI status" });
+    }
+  });
+
+  app.post("/api/ai/configure", async (req, res) => {
+    try {
+      const { apiKey } = req.body;
+      
+      if (!apiKey) {
+        return res.status(400).json({ error: "API key is required" });
+      }
+
+      initializeAI(apiKey);
+      res.json({ success: true, message: "AI service configured successfully" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to configure AI service" });
+    }
+  });
+
+  app.post("/api/ai/test", async (req, res) => {
+    try {
+      const { apiKey } = req.body;
+      
+      if (!apiKey) {
+        return res.status(400).json({ error: "API key is required" });
+      }
+
+      // Test the API key by initializing with it
+      initializeAI(apiKey);
+      
+      // Test with a simple content analysis
+      const testResult = await analyzeDocumentContent("This is a test document to verify the AI service is working correctly.");
+      
+      res.json({ 
+        success: true, 
+        message: "AI service test successful",
+        testResult: testResult.summary ? "Connected" : "Error"
+      });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : "AI service test failed" });
+    }
+  });
+
+  app.post("/api/ai/analyze-document", async (req, res) => {
+    try {
+      if (!isAIInitialized()) {
+        return res.status(400).json({ error: "AI service not configured. Please add your Gemini API key in settings." });
+      }
+
+      const { content } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ error: "Document content is required" });
+      }
+
+      const analysis = await analyzeDocumentContent(content);
+      res.json(analysis);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : "Failed to analyze document" });
+    }
+  });
+
+  app.post("/api/ai/find-patterns", async (req, res) => {
+    try {
+      if (!isAIInitialized()) {
+        return res.status(400).json({ error: "AI service not configured. Please add your Gemini API key in settings." });
+      }
+
+      const { documents } = req.body;
+      
+      if (!documents || !Array.isArray(documents)) {
+        return res.status(400).json({ error: "Documents array is required" });
+      }
+
+      const patterns = await findPatterns(documents);
+      res.json(patterns);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : "Failed to find patterns" });
+    }
+  });
+
+  app.post("/api/ai/generate-insights", async (req, res) => {
+    try {
+      if (!isAIInitialized()) {
+        return res.status(400).json({ error: "AI service not configured. Please add your Gemini API key in settings." });
+      }
+
+      const { networkData } = req.body;
+      
+      if (!networkData) {
+        return res.status(400).json({ error: "Network data is required" });
+      }
+
+      const insights = await generateInsights(networkData);
+      res.json(insights);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : "Failed to generate insights" });
     }
   });
 

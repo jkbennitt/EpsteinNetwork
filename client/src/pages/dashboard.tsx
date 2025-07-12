@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, Menu, X, Upload } from "lucide-react";
+import { FileText, Menu, X, Upload, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "wouter";
@@ -11,6 +11,7 @@ import NameAnalysis from "@/components/name-analysis";
 import NetworkVisualization from "@/components/network-visualization";
 import TimelineView from "@/components/timeline-view";
 import ExportSection from "@/components/export-section";
+import AIInsights from "@/components/ai-insights";
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,6 +75,9 @@ export default function Dashboard() {
               >
                 Export
               </button>
+              <Link href="/settings" className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Settings
+              </Link>
             </nav>
             <div className="md:hidden">
               <Button 
@@ -124,6 +128,9 @@ export default function Dashboard() {
               >
                 Export
               </button>
+              <Link href="/settings" className="block w-full text-left px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                Settings
+              </Link>
             </div>
           </div>
         )}
@@ -162,6 +169,11 @@ export default function Dashboard() {
 
         {/* Search and Filter Section */}
         <SearchSection onSearch={handleSearch} />
+
+        {/* AI Insights Section */}
+        <section id="ai-insights" className="mb-12">
+          <AIInsights />
+        </section>
 
         {/* Document Analysis Section */}
         <section id="documents" className="mb-12">

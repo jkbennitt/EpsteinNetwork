@@ -43,10 +43,12 @@ The application uses PostgreSQL with the following main entities:
 ### Frontend Components
 - **Dashboard**: Main application interface with statistics and navigation
 - **Document Import Center**: Step-by-step guided document import process
+- **AI-Powered Insights**: Advanced document analysis and pattern recognition using Gemini AI
 - **Document Management**: Search, filter, and view legal documents
 - **Network Visualization**: Interactive graph showing relationships between entities
 - **Timeline View**: Chronological display of legal events
 - **Name Analysis**: Analysis of individuals mentioned across documents
+- **Settings Page**: User configuration for AI API keys and preferences
 - **Export Functionality**: Data export in multiple formats (CSV, JSON, PDF)
 
 ### API Endpoints
@@ -58,15 +60,47 @@ The application uses PostgreSQL with the following main entities:
 - **Export Functions**: `/api/export/{format}`
 - **Document Import**: `/api/documents/upload`
 - **Bulk Import**: `/api/documents/import-from-url`
+- **AI Status**: `/api/ai/status`
+- **AI Configuration**: `/api/ai/configure`
+- **AI Test**: `/api/ai/test`
+- **AI Document Analysis**: `/api/ai/analyze-document`
+- **AI Pattern Recognition**: `/api/ai/find-patterns`
+- **AI Network Insights**: `/api/ai/generate-insights`
 
 ## Data Flow
 
 1. **Document Ingestion**: Documents are stored with metadata and content
 2. **Name Extraction**: Names are extracted from documents and tracked
-3. **Relationship Building**: Connections are established between co-mentioned individuals
-4. **Timeline Creation**: Events are chronologically organized
-5. **Visualization**: Data is presented through interactive components
-6. **Export**: Processed data can be exported in various formats
+3. **AI Analysis**: Documents are analyzed using Gemini AI for entity extraction, sentiment analysis, and pattern recognition
+4. **Relationship Building**: Connections are established between co-mentioned individuals
+5. **Timeline Creation**: Events are chronologically organized
+6. **Visualization**: Data is presented through interactive components with AI-powered insights
+7. **Export**: Processed data can be exported in various formats
+
+## AI-Powered Features
+
+### Gemini AI Integration
+The platform integrates with Google's Gemini AI to provide advanced document analysis capabilities:
+
+- **Entity Recognition**: Automatic extraction of people, organizations, and locations from legal documents
+- **Sentiment Analysis**: Document sentiment scoring with confidence levels
+- **Pattern Recognition**: Identification of recurring themes and connections across document collections
+- **Network Analysis**: AI-powered insights about relationship networks and potential risk factors
+- **Document Summarization**: Automatic generation of concise document summaries
+- **Smart Recommendations**: Contextual suggestions for further investigation
+
+### AI Configuration
+- **User-Controlled**: Users provide their own free Gemini API key
+- **Privacy-Focused**: API keys are stored securely and never logged
+- **Optional**: All AI features are optional and the platform works without AI
+- **Free Tier**: Utilizes Gemini's generous free tier for document analysis
+
+### AI Capabilities
+- **Document Analysis**: `/api/ai/analyze-document` - Extracts entities, topics, and sentiment
+- **Pattern Finding**: `/api/ai/find-patterns` - Identifies patterns across document collections
+- **Network Insights**: `/api/ai/generate-insights` - Provides insights about relationship networks
+- **Real-time Processing**: AI analysis integrated into document import workflow
+- **Batch Processing**: Support for analyzing multiple documents simultaneously
 
 ## External Dependencies
 
