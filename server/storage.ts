@@ -301,3 +301,200 @@ export class DatabaseStorage implements IStorage {
 }
 
 export const storage = new DatabaseStorage();
+import { db } from "./db";
+import { documents, names, documentNames, connections, timelineEvents } from "@shared/schema";
+import { eq, like, desc, sql, and } from "drizzle-orm";
+import type { InsertDocument, InsertName, InsertTimelineEvent } from "@shared/schema";
+
+export const storage = {
+  // Dashboard stats
+  async getDashboardStats() {
+    try {
+      const [docCount] = await db.select({ count: sql<number>`count(*)` }).from(documents);
+      const [nameCount] = await db.select({ count: sql<number>`count(*)` }).from(names);
+      const [connectionCount] = await db.select({ count: sql<number>`count(*)` }).from(connections);
+      
+      return {
+        totalDocuments: docCount.count || 0,
+        uniqueNames: nameCount.count || 0,
+        totalConnections: connectionCount.count || 0,
+        recentActivity: []
+      };
+    } catch (error) {
+      console.error("Dashboard stats error:", error);
+      throw error;
+    }
+  },
+
+  // Documents
+  async getDocuments(options: { page: number; limit: number; type?: string; search?: string }) {
+    try {
+      const { page, limit, type, search } = options;
+      const offset = (page - 1) * limit;
+      
+      let query = db.select().from(documents);
+      
+      if (type) {
+        query = query.where(eq(documents.type, type));
+      }
+      
+      if (search) {
+        query = query.where(like(documents.title, `%${search}%`));
+      }
+      
+      const results = await query.limit(limit).offset(offset).orderBy(desc(documents.createdAt));
+      
+      return {
+        documents: results,
+        pagination: {
+          page,
+          limit,
+          total: results.length
+        }
+      };
+    } catch (error) {
+      console.error("Get documents error:", error);
+      throw error;
+    }
+  },
+
+  async getDocument(id: number) {
+    try {
+      const [result] = await db.select().from(documents).where(eq(documents.id, id));
+      return result;
+    } catch (error) {
+      console.error("Get document error:", error);
+      throw error;
+    }
+  },
+
+  async createDocument(data: InsertDocument) {
+    try {
+      const [result] = await db.insert(documents).values(data).returning();
+      return result;
+    } catch (error) {
+      console.error("Create document error:", error);
+      throw error;
+    }
+  },
+
+  // Names
+  async getNames(options: { search?: string; limit: number }) {
+    try {
+      const { search, limit } = options;
+      
+      let query = db.select().from(names);
+      
+      if (search) {
+        query = query.where(like(names.fullName, `%${search}%`));
+      }
+      
+      const results = await query.limit(limit).orderBy(desc(names.mentionCount));
+      return results;
+    } catch (error) {
+      console.error("Get names error:", error);
+      throw error;
+    }
+  },
+
+  async getName(id: number) {
+    try {
+      const [result] = await db.select().from(names).where(eq(names.id, id));
+      return result;
+    } catch (error) {
+      console.error("Get name error:", error);
+      throw error;
+    }
+  },
+
+  async createName(data: InsertName) {
+    try {
+      const [result] = await db.insert(names).values(data).returning();
+      return result;
+    } catch (error) {
+      console.error("Create name error:", error);
+      throw error;
+    }
+  },
+
+  // Network data
+  async getNetworkData(options: { filter?: string; layout?: string }) {
+    try {
+      // Return mock data for now - implement based on your connections table
+      return {
+        nodes: [],
+        edges: []
+      };
+    } catch (error) {
+      console.error("Get network data error:", error);
+      throw error;
+    }
+  },
+
+  // Timeline events
+  async getTimelineEvents() {
+    try {
+      const results = await db.select().from(timelineEvents).orderBy(desc(timelineEvents.date));
+      return results;
+    } catch (error) {
+      console.error("Get timeline events error:", error);
+      throw error;
+    }
+  },
+
+  async createTimelineEvent(data: InsertTimelineEvent) {
+    try {
+      const [result] = await db.insert(timelineEvents).values(data).returning();
+      return result;
+    } catch (error) {
+      console.error("Create timeline event error:", error);
+      throw error;
+    }
+  },
+
+  // Search
+  async search(query: string, type?: string) {
+    try {
+      const docResults = await db.select().from(documents)
+        .where(like(documents.title, `%${query}%`))
+        .limit(10);
+      
+      const nameResults = await db.select().from(names)
+        .where(like(names.fullName, `%${query}%`))
+        .limit(10);
+      
+      return {
+        documents: docResults,
+        names: nameResults
+      };
+    } catch (error) {
+      console.error("Search error:", error);
+      throw error;
+    }
+  },
+
+  // Export
+  async exportData(format: 'csv' | 'json' | 'pdf', type?: string) {
+    try {
+      const docs = await db.select().from(documents);
+      
+      if (format === 'json') {
+        return JSON.stringify(docs, null, 2);
+      }
+      
+      if (format === 'csv') {
+        const headers = 'id,title,type,status,createdAt\n';
+        const rows = docs.map(doc => 
+          `${doc.id},"${doc.title}","${doc.type}","${doc.status}","${doc.createdAt}"`
+        ).join('\n');
+        return headers + rows;
+      }
+      
+      // PDF would need a library like puppeteer or pdfkit
+      return 'PDF export not implemented';
+    } catch (error) {
+      console.error("Export error:", error);
+      throw error;
+    }
+  }
+};
