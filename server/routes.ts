@@ -177,6 +177,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Import routes
+  app.post("/api/documents/upload", async (req, res) => {
+    try {
+      // Basic file upload handler - in production, would use multer for proper file handling
+      const { metadata } = req.body;
+      
+      if (!metadata) {
+        return res.status(400).json({ error: "Document metadata is required" });
+      }
+
+      const parsedMetadata = JSON.parse(metadata);
+      const document = await storage.createDocument({
+        ...parsedMetadata,
+        documentId: `UPLOAD-${Date.now()}`,
+        status: "pending"
+      });
+
+      res.status(201).json({ 
+        success: true, 
+        document,
+        message: "Document uploaded successfully" 
+      });
+    } catch (error) {
+      console.error("Upload error:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
+  // Bulk import from URL
+  app.post("/api/documents/import-from-url", async (req, res) => {
+    try {
+      const { urls, metadata } = req.body;
+      
+      if (!urls || !Array.isArray(urls)) {
+        return res.status(400).json({ error: "URLs array is required" });
+      }
+
+      const results = [];
+      
+      for (const url of urls) {
+        try {
+          // In production, would fetch and process the actual document
+          const document = await storage.createDocument({
+            title: `Document from ${url}`,
+            documentId: `URL-${Date.now()}-${results.length}`,
+            type: metadata?.type || 'court_filing',
+            sourceUrl: url,
+            status: "pending",
+            content: `Document imported from: ${url}`
+          });
+          
+          results.push({ url, document, status: 'success' });
+        } catch (error) {
+          results.push({ url, error: error instanceof Error ? error.message : 'Unknown error', status: 'failed' });
+        }
+      }
+
+      res.json({
+        success: true,
+        results,
+        message: `Processed ${results.length} documents`
+      });
+    } catch (error) {
+      console.error("Bulk import error:", error);
+      res.status(500).json({ error: "Failed to import documents" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

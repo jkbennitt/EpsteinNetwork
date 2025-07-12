@@ -42,6 +42,7 @@ The application uses PostgreSQL with the following main entities:
 
 ### Frontend Components
 - **Dashboard**: Main application interface with statistics and navigation
+- **Document Import Center**: Step-by-step guided document import process
 - **Document Management**: Search, filter, and view legal documents
 - **Network Visualization**: Interactive graph showing relationships between entities
 - **Timeline View**: Chronological display of legal events
@@ -55,6 +56,8 @@ The application uses PostgreSQL with the following main entities:
 - **Network Data**: `/api/network`
 - **Timeline Events**: `/api/timeline`
 - **Export Functions**: `/api/export/{format}`
+- **Document Import**: `/api/documents/upload`
+- **Bulk Import**: `/api/documents/import-from-url`
 
 ## Data Flow
 

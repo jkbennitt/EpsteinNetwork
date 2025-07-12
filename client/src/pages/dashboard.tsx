@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { FileText, Menu, X } from "lucide-react";
+import { FileText, Menu, X, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "wouter";
 import DisclaimerBanner from "@/components/disclaimer-banner";
 import StatsCards from "@/components/stats-cards";
 import SearchSection from "@/components/search-section";
@@ -46,6 +47,9 @@ export default function Dashboard() {
               >
                 Dashboard
               </button>
+              <Link href="/import" className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Import
+              </Link>
               <button 
                 onClick={() => scrollToSection('documents')}
                 className="text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -93,6 +97,9 @@ export default function Dashboard() {
               >
                 Dashboard
               </button>
+              <Link href="/import" className="block w-full text-left px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                Import
+              </Link>
               <button 
                 onClick={() => scrollToSection('documents')}
                 className="block w-full text-left px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
@@ -132,6 +139,26 @@ export default function Dashboard() {
         <section id="dashboard" className="mb-12">
           <StatsCards />
         </section>
+
+        {/* Quick Actions */}
+        <div className="mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">Add new documents to your analysis platform</p>
+                </div>
+                <Link href="/import">
+                  <Button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
+                    <Upload className="h-4 w-4 mr-2" />
+                    Import Documents
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Search and Filter Section */}
         <SearchSection onSearch={handleSearch} />
